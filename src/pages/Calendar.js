@@ -89,7 +89,7 @@ export default function Calendar() {
         <div className="cal-grid">
           {cells.map((cell, i) => {
             if (!cell.cur) return <div key={i} className="cal-cell faded"><div className="cal-num">{cell.day}</div></div>;
-            const dateStr = `${yr}-${String(mo+1).padStart(2,'0')}-${String(cell.day).padStart(2,'0')}`;
+            const dateStr = `${yr}-BHD  ${String(mo+1).padStart(2,'0')}-BHD  ${String(cell.day).padStart(2,'0')}`;
             const isToday = now.getDate()===cell.day && now.getMonth()===mo && now.getFullYear()===yr;
             const dayEvts = events.filter(e=>e.date===dateStr);
             return (

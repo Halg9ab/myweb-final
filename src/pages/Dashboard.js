@@ -57,9 +57,9 @@ export default function Dashboard() {
 
       {/* Stats */}
       <div className="g4" style={{ marginBottom:22 }}>
-        <StatCard color="c" emoji="💰" value={'$'+totalSpent.toFixed(0)} label="Total spent"         valueColor="var(--cyan)"   />
+        <StatCard color="c" emoji="💰" value={'BHD'+totalSpent.toFixed(0)} label="Total spent"         valueColor="var(--cyan)"   />
         <StatCard color="g" emoji="✅" value={doneTasks+'/'+tasks.length} label={'Tasks done · '+taskPct+'%'} valueColor="var(--green)"  />
-        <StatCard color="p" emoji="🎯" value={'$'+totalSaved.toLocaleString()} label="Total saved"   valueColor="var(--purple)" />
+        <StatCard color="p" emoji="🎯" value={'BHD'+totalSaved.toLocaleString()} label="Total saved"   valueColor="var(--purple)" />
         <StatCard color="o" emoji="📅" value={upcomingEvt} label="Upcoming events"                   valueColor="var(--orange)" />
       </div>
 

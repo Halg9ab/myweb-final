@@ -61,10 +61,10 @@ export default function Finance() {
       </div>
 
       <div className="g4" style={{ marginBottom:22 }}>
-        <div className="stat r"><div style={{fontSize:20,marginBottom:6}}>💸</div><div className="stat-val" style={{color:'var(--red)'}}>{'$'+totalSpent.toFixed(0)}</div><div className="stat-lbl">All time</div></div>
-        <div className="stat o"><div style={{fontSize:20,marginBottom:6}}>📆</div><div className="stat-val" style={{color:'var(--orange)'}}>{'$'+thisMonth.toFixed(0)}</div><div className="stat-lbl">This month</div></div>
+        <div className="stat r"><div style={{fontSize:20,marginBottom:6}}>💸</div><div className="stat-val" style={{color:'var(--red)'}}>{'BHD'+totalSpent.toFixed(0)}</div><div className="stat-lbl">All time</div></div>
+        <div className="stat o"><div style={{fontSize:20,marginBottom:6}}>📆</div><div className="stat-val" style={{color:'var(--orange)'}}>{'BHD'+thisMonth.toFixed(0)}</div><div className="stat-lbl">This month</div></div>
         <div className="stat b"><div style={{fontSize:20,marginBottom:6}}>📊</div><div className="stat-val" style={{color:'var(--blue)'}}>{expenses.length}</div><div className="stat-lbl">Transactions</div></div>
-        <div className="stat c"><div style={{fontSize:20,marginBottom:6}}>⚡</div><div className="stat-val" style={{color:'var(--cyan)'}}>{'$'+(expenses.length?totalSpent/expenses.length:0).toFixed(0)}</div><div className="stat-lbl">Avg per item</div></div>
+        <div className="stat c"><div style={{fontSize:20,marginBottom:6}}>⚡</div><div className="stat-val" style={{color:'var(--cyan)'}}>{'BHD'+(expenses.length?totalSpent/expenses.length:0).toFixed(0)}</div><div className="stat-lbl">Avg per item</div></div>
       </div>
 
       <div className="g2" style={{ marginBottom:22 }}>
@@ -80,7 +80,7 @@ export default function Finance() {
                   </Pie>
                   <Tooltip
                     contentStyle={{ background:'#0e1424', border:'1px solid rgba(255,255,255,.1)', borderRadius:8, fontSize:12 }}
-                    formatter={(v)=>['$'+v.toFixed(2)]}
+                    formatter={(v)=>['BHD'+v.toFixed(2)]}
                   />
                 </PieChart>
               </ResponsiveContainer>
@@ -141,7 +141,7 @@ export default function Finance() {
               <div className="item-title">{e.desc}</div>
               <div className="item-sub"><span style={{ color:CAT_COLORS[e.cat],textTransform:'capitalize' }}>{e.cat}</span> · {e.date}{e.notes?' · '+e.notes:''}</div>
             </div>
-            <div style={{ fontFamily:'monospace',fontWeight:700,color:'var(--red)',flexShrink:0 }}>-${parseFloat(e.amount).toFixed(2)}</div>
+            <div style={{ fontFamily:'monospace',fontWeight:700,color:'var(--red)',flexShrink:0 }}>-BHD  ${parseFloat(e.amount).toFixed(2)}</div>
             <button className="icon-btn" onClick={()=>{ if(window.confirm('Delete?')) dispatch({ type:'DELETE_EXPENSE', payload:e.id }); }}>🗑️</button>
           </div>
         ))}

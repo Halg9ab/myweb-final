@@ -53,9 +53,9 @@ export default function Goals() {
 
       {/* Stats */}
       <div className="g4" style={{ marginBottom:22 }}>
-        <div className="stat c"><div style={{fontSize:20,marginBottom:6}}>💰</div><div className="stat-val" style={{color:'var(--cyan)'}}>{'$'+totalSaved.toLocaleString()}</div><div className="stat-lbl">Total saved</div></div>
-        <div className="stat p"><div style={{fontSize:20,marginBottom:6}}>🎯</div><div className="stat-val" style={{color:'var(--purple)'}}>{'$'+totalTarget.toLocaleString()}</div><div className="stat-lbl">Total target</div></div>
-        <div className="stat o"><div style={{fontSize:20,marginBottom:6}}>⏳</div><div className="stat-val" style={{color:'var(--orange)'}}>{'$'+(totalTarget-totalSaved).toLocaleString()}</div><div className="stat-lbl">Still needed</div></div>
+        <div className="stat c"><div style={{fontSize:20,marginBottom:6}}>💰</div><div className="stat-val" style={{color:'var(--cyan)'}}>{'BHD'+totalSaved.toLocaleString()}</div><div className="stat-lbl">Total saved</div></div>
+        <div className="stat p"><div style={{fontSize:20,marginBottom:6}}>🎯</div><div className="stat-val" style={{color:'var(--purple)'}}>{'BHD'+totalTarget.toLocaleString()}</div><div className="stat-lbl">Total target</div></div>
+        <div className="stat o"><div style={{fontSize:20,marginBottom:6}}>⏳</div><div className="stat-val" style={{color:'var(--orange)'}}>{'BHD'+(totalTarget-totalSaved).toLocaleString()}</div><div className="stat-lbl">Still needed</div></div>
         <div className="stat g"><div style={{fontSize:20,marginBottom:6}}>🏆</div><div className="stat-val" style={{color:'var(--green)'}}>{goals.filter(g=>g.saved>=g.target).length}/{goals.length}</div><div className="stat-lbl">Achieved</div></div>
       </div>
 
@@ -110,7 +110,7 @@ export default function Goals() {
               </div>
               <div style={{ display:'flex', justifyContent:'space-between', fontSize:12, color:'var(--muted)', marginBottom:14 }}>
                 <span>{p}% complete</span>
-                <span>{achieved ? '🎉 Goal reached!' : '$'+(g.target-g.saved).toLocaleString()+' to go'}</span>
+                <span>{achieved ? '🎉 Goal reached!' : 'BHD'+(g.target-g.saved).toLocaleString()+' to go'}</span>
               </div>
               {achieved ? (
                 <div style={{ textAlign:'center', padding:9, background:'rgba(16,185,129,.1)', border:'1px solid rgba(16,185,129,.2)', borderRadius:8, fontSize:13, color:'var(--green)' }}>
