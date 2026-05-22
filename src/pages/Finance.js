@@ -1,0 +1,172 @@
+import React, { useState, useMemo } from 'react';
+import { useApp } from '../context/AppContext';
+import { CAT_COLORS, CAT_EMOJI, today } from '../constants';
+import Modal from '../components/Modal';
+import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
+
+const blank = () => ({ amount:'', desc:'', cat:'food', date:today(), notes:'' });
+
+export default function Finance() {
+  const { state, dispatch } = useApp();
+  const { expenses } = state;
+  const [modal, setModal] = useState(false);
+  const [form, setForm] = useState(blank());
+  const [search, setSearch] = useState('');
+  const [filterCat, setFilterCat] = useState('');
+  const [filterPeriod, setFilterPeriod] = useState('');
+
+  const totalSpent = expenses.reduce((s,e)=>s+e.amount,0);
+  const now = new Date();
+  const thisMonth = expenses.filter(e=>{
+    const d=new Date(e.date);
+    return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();
+  }).reduce((s,e)=>s+e.amount,0);
+
+  const pieData = useMemo(() => {
+    const t = {};
+    expenses.forEach(e=>{ t[e.cat]=(t[e.cat]||0)+e.amount; });
+    return Object.entries(t).map(([k,v])=>({ name:k, value:Math.round(v*100)/100, color:CAT_COLORS[k]||'#888' })).sort((a,b)=>b.value-a.value);
+  }, [expenses]);
+
+  const filtered = useMemo(() => {
+    const n = new Date();
+    return [...expenses].filter(e => {
+      const ms = !search || e.desc.toLowerCase().includes(search.toLowerCase()) || e.cat.includes(search);
+      const mc = !filterCat || e.cat === filterCat;
+      let mp = true;
+      if (filterPeriod) {
+        const d = new Date(e.date);
+        if (filterPeriod==='week')  mp = (n-d)<=7*86400000;
+        if (filterPeriod==='month') mp = d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear();
+        if (filterPeriod==='year')  mp = d.getFullYear()===n.getFullYear();
+      }
+      return ms && mc && mp;
+    }).sort((a,b)=>b.date.localeCompare(a.date));
+  }, [expenses, search, filterCat, filterPeriod]);
+
+  function save() {
+    const amount = parseFloat(form.amount);
+    if (!amount || amount<=0) { alert('Enter a valid amount'); return; }
+    if (!form.desc.trim()) { alert('Enter a description'); return; }
+    dispatch({ type:'ADD_EXPENSE', payload:{ ...form, amount, id:state.nextId+1 } });
+    setModal(false);
+    setForm(blank());
+  }
+
+  return (
+    <div className="page">
+      <div className="sh">
+        <div><h1>Finance</h1><p>{expenses.length} transactions · ${totalSpent.toFixed(2)} total</p></div>
+        <button className="btn btn-p" onClick={()=>{ setForm(blank()); setModal(true); }}>+ Log Expense</button>
+      </div>
+
+      <div className="g4" style={{ marginBottom:22 }}>
+        <div className="stat r"><div style={{fontSize:20,marginBottom:6}}>💸</div><div className="stat-val" style={{color:'var(--red)'}}>{'$'+totalSpent.toFixed(0)}</div><div className="stat-lbl">All time</div></div>
+        <div className="stat o"><div style={{fontSize:20,marginBottom:6}}>📆</div><div className="stat-val" style={{color:'var(--orange)'}}>{'$'+thisMonth.toFixed(0)}</div><div className="stat-lbl">This month</div></div>
+        <div className="stat b"><div style={{fontSize:20,marginBottom:6}}>📊</div><div className="stat-val" style={{color:'var(--blue)'}}>{expenses.length}</div><div className="stat-lbl">Transactions</div></div>
+        <div className="stat c"><div style={{fontSize:20,marginBottom:6}}>⚡</div><div className="stat-val" style={{color:'var(--cyan)'}}>{'$'+(expenses.length?totalSpent/expenses.length:0).toFixed(0)}</div><div className="stat-lbl">Avg per item</div></div>
+      </div>
+
+      <div className="g2" style={{ marginBottom:22 }}>
+        {/* Pie chart */}
+        <div className="card">
+          <div className="card-title">🍕 Spending by category</div>
+          {pieData.length > 0 ? (
+            <div style={{ display:'flex', gap:16, alignItems:'center' }}>
+              <ResponsiveContainer width={160} height={160}>
+                <PieChart>
+                  <Pie data={pieData} cx="50%" cy="50%" innerRadius={45} outerRadius={70} dataKey="value" paddingAngle={3}>
+                    {pieData.map((entry,i)=><Cell key={i} fill={entry.color} />)}
+                  </Pie>
+                  <Tooltip
+                    contentStyle={{ background:'#0e1424', border:'1px solid rgba(255,255,255,.1)', borderRadius:8, fontSize:12 }}
+                    formatter={(v)=>['$'+v.toFixed(2)]}
+                  />
+                </PieChart>
+              </ResponsiveContainer>
+              <div style={{ flex:1 }}>
+                {pieData.slice(0,6).map(item=>(
+                  <div key={item.name} style={{ display:'flex', alignItems:'center', gap:7, marginBottom:7 }}>
+                    <div style={{ width:9, height:9, borderRadius:3, background:item.color, flexShrink:0 }} />
+                    <span style={{ fontSize:12, color:'var(--muted)', flex:1, textTransform:'capitalize' }}>{item.name}</span>
+                    <span style={{ fontFamily:'monospace', fontSize:12, color:item.color }}>${item.value.toFixed(0)}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="empty"><div className="empty-icon">💰</div><p>No expenses yet</p></div>
+          )}
+        </div>
+
+        {/* Progress bars */}
+        <div className="card">
+          <div className="card-title">📈 Category breakdown</div>
+          {pieData.length > 0 ? pieData.map(item=>(
+            <div key={item.name} style={{ marginBottom:12 }}>
+              <div style={{ display:'flex', justifyContent:'space-between', fontSize:13, marginBottom:4 }}>
+                <span>{CAT_EMOJI[item.name]||'📦'} <span style={{ textTransform:'capitalize' }}>{item.name}</span></span>
+                <span style={{ fontFamily:'monospace', color:item.color, fontWeight:700 }}>${item.value.toFixed(2)}</span>
+              </div>
+              <div className="prog">
+                <div className="prog-fill" style={{ width:(item.value/(pieData[0].value||1)*100)+'%', background:item.color }} />
+              </div>
+            </div>
+          )) : <div className="empty"><p>No data</p></div>}
+        </div>
+      </div>
+
+      {/* List */}
+      <div className="card">
+        <div className="card-title">🧾 Expense history</div>
+        <div style={{ display:'flex', gap:10, marginBottom:14, flexWrap:'wrap' }}>
+          <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="🔍 Search…" style={{ maxWidth:220 }} />
+          <select value={filterCat} onChange={e=>setFilterCat(e.target.value)} style={{ width:'auto', minWidth:160 }}>
+            <option value="">All categories</option>
+            {Object.entries(CAT_EMOJI).map(([k,v])=><option key={k} value={k}>{v} {k}</option>)}
+          </select>
+          <select value={filterPeriod} onChange={e=>setFilterPeriod(e.target.value)} style={{ width:'auto', minWidth:140 }}>
+            <option value="">All time</option>
+            <option value="week">This week</option>
+            <option value="month">This month</option>
+            <option value="year">This year</option>
+          </select>
+        </div>
+        {filtered.length===0 ? (
+          <div className="empty"><div className="empty-icon">💸</div><p>No expenses found</p></div>
+        ) : filtered.map(e=>(
+          <div key={e.id} className="item">
+            <div style={{ width:34,height:34,borderRadius:9,background:(CAT_COLORS[e.cat]||'#888')+'18',display:'flex',alignItems:'center',justifyContent:'center',fontSize:15,flexShrink:0 }}>{CAT_EMOJI[e.cat]||'📦'}</div>
+            <div className="item-body">
+              <div className="item-title">{e.desc}</div>
+              <div className="item-sub"><span style={{ color:CAT_COLORS[e.cat],textTransform:'capitalize' }}>{e.cat}</span> · {e.date}{e.notes?' · '+e.notes:''}</div>
+            </div>
+            <div style={{ fontFamily:'monospace',fontWeight:700,color:'var(--red)',flexShrink:0 }}>-${parseFloat(e.amount).toFixed(2)}</div>
+            <button className="icon-btn" onClick={()=>{ if(window.confirm('Delete?')) dispatch({ type:'DELETE_EXPENSE', payload:e.id }); }}>🗑️</button>
+          </div>
+        ))}
+      </div>
+
+      {modal && (
+        <Modal title="Log Expense" onClose={()=>setModal(false)}>
+          <div className="fg"><label>Amount *</label><input type="number" step="0.01" min="0" value={form.amount} onChange={e=>setForm({...form,amount:e.target.value})} placeholder="0.00" /></div>
+          <div className="fg"><label>Description *</label><input value={form.desc} onChange={e=>setForm({...form,desc:e.target.value})} placeholder="What did you spend on?" /></div>
+          <div className="frow">
+            <div className="fg">
+              <label>Category</label>
+              <select value={form.cat} onChange={e=>setForm({...form,cat:e.target.value})}>
+                {Object.entries(CAT_EMOJI).map(([k,v])=><option key={k} value={k}>{v} {k}</option>)}
+              </select>
+            </div>
+            <div className="fg"><label>Date</label><input type="date" value={form.date} onChange={e=>setForm({...form,date:e.target.value})} /></div>
+          </div>
+          <div className="fg"><label>Notes</label><input value={form.notes} onChange={e=>setForm({...form,notes:e.target.value})} placeholder="Optional" /></div>
+          <div style={{ display:'flex', gap:10, marginTop:6 }}>
+            <button className="btn btn-p" style={{ flex:1 }} onClick={save}>Add Expense</button>
+            <button className="btn btn-g" onClick={()=>setModal(false)}>Cancel</button>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
