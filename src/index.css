@@ -269,6 +269,63 @@ textarea { resize: vertical; }
 .empty-icon { font-size:36px; margin-bottom:10px; opacity:.5; }
 .empty p { font-size:13px; color:var(--muted); }
 
+/* LANGUAGE SELECTOR */
+.lang-section {
+  padding: 10px 12px;
+  border-top: 1px solid var(--border);
+}
+.lang-header {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--dim);
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+.lang-select {
+  width: 100%;
+  background: rgba(255,255,255,.05);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 10px;
+  color: var(--text);
+  font-size: 12px;
+  font-family: inherit;
+  outline: none;
+  cursor: pointer;
+  transition: border-color .15s;
+}
+.lang-select:focus { border-color: var(--cyan); }
+.lang-select:hover { border-color: rgba(255,255,255,0.15); }
+.lang-loading {
+  font-size: 11px;
+  color: var(--cyan);
+  text-align: center;
+  margin-top: 6px;
+  animation: pulse 1s ease infinite;
+}
+
+/* RTL SUPPORT */
+[dir="rtl"] .sidebar { left: auto; right: 0; border-right: none; border-left: 1px solid var(--border); }
+[dir="rtl"] .main    { margin-left: 0; margin-right: 220px; }
+[dir="rtl"] .nav-btn { border-left: none; border-right: 2px solid transparent; text-align: right; }
+[dir="rtl"] .nav-btn.active { border-right-color: var(--cyan); }
+[dir="rtl"] .stat::before { background: none; }
+[dir="rtl"] .stat.c::before { background: linear-gradient(270deg,var(--cyan),transparent); }
+[dir="rtl"] .stat.g::before { background: linear-gradient(270deg,var(--green),transparent); }
+[dir="rtl"] .stat.p::before { background: linear-gradient(270deg,var(--purple),transparent); }
+[dir="rtl"] .stat.o::before { background: linear-gradient(270deg,var(--orange),transparent); }
+[dir="rtl"] .stat.r::before { background: linear-gradient(270deg,var(--red),transparent); }
+[dir="rtl"] .stat.b::before { background: linear-gradient(270deg,var(--blue),transparent); }
+@media(max-width:768px) {
+  [dir="rtl"] .sidebar { right: 0; left: auto; transform: translateX(100%); }
+  [dir="rtl"] .sidebar.open { transform: translateX(0); box-shadow: -8px 0 32px rgba(0,0,0,0.45); }
+  [dir="rtl"] .main { margin-right: 0; }
+}
+
 /* MOBILE TOPBAR */
 .mobile-topbar {
   display: none;

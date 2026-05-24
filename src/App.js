@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import './index.css';
 import { AppProvider, useApp } from './context/AppContext';
+import { LangProvider } from './context/LangContext';
 import Sidebar from './components/Sidebar';
 import Dashboard from './pages/Dashboard';
 import Tasks from './pages/Tasks';
@@ -33,5 +34,5 @@ function AppInner() {
 }
 
 export default function App() {
-  return <AppProvider><AppInner /></AppProvider>;
+  return <LangProvider><AppProvider><AppInner /></AppProvider></LangProvider>;
 }

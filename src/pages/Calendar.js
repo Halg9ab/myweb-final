@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
+import { useLang } from '../context/LangContext';
 import { EVT_COLORS, today } from '../constants';
 import Modal from '../components/Modal';
 
@@ -9,6 +10,7 @@ const blank  = () => ({ title:'', date:today(), time:'09:00', cat:'personal', no
 
 export default function Calendar() {
   const { state, dispatch } = useApp();
+  const { t } = useLang();
   const { events } = state;
   const now   = new Date();
   const [yr,  setYr]  = useState(now.getFullYear());
@@ -68,7 +70,7 @@ export default function Calendar() {
           <h1 style={{ minWidth:180, textAlign:'center' }}>{MONTHS[mo]} {yr}</h1>
           <button className="btn btn-g btn-s" onClick={()=>changeMonth(1)}>›</button>
         </div>
-        <button className="btn btn-p" onClick={()=>{ setForm(blank()); setEditId(null); setModal(true); }}>+ Add Event</button>
+        <button className="btn btn-p" onClick={()=>{ setForm(blank()); setEditId(null); setModal(true); }}>{t('c_add')}</button>
       </div>
 
       {/* Legend */}
@@ -89,7 +91,7 @@ export default function Calendar() {
         <div className="cal-grid">
           {cells.map((cell, i) => {
             if (!cell.cur) return <div key={i} className="cal-cell faded"><div className="cal-num">{cell.day}</div></div>;
-            const dateStr = `${yr}-BHD  ${String(mo+1).padStart(2,'0')}-BHD  ${String(cell.day).padStart(2,'0')}`;
+            const dateStr = `${yr}-${String(mo+1).padStart(2,'0')}-${String(cell.day).padStart(2,'0')}`;
             const isToday = now.getDate()===cell.day && now.getMonth()===mo && now.getFullYear()===yr;
             const dayEvts = events.filter(e=>e.date===dateStr);
             return (
@@ -111,9 +113,9 @@ export default function Calendar() {
 
       {/* Upcoming list */}
       <div className="card">
-        <div className="card-title">📋 All upcoming events ({upcoming.length})</div>
+        <div className="card-title">📋 {t('c_upcoming_title')} ({upcoming.length})</div>
         {upcoming.length===0 ? (
-          <div className="empty"><div className="empty-icon">📅</div><p>No upcoming events</p></div>
+          <div className="empty"><div className="empty-icon">📅</div><p>{t('c_no_events')}</p></div>
         ) : upcoming.map(e=>(
           <div key={e.id} className="item" style={{ borderLeft:`3px solid ${EVT_COLORS[e.cat]||'var(--blue)'}` }}>
             <div className="item-body">
@@ -123,7 +125,7 @@ export default function Calendar() {
                 {' · '}{e.date}{' · '}{e.time}{e.notes?' · '+e.notes:''}
               </div>
             </div>
-            <button className="btn btn-g btn-s" onClick={()=>dispatch({ type:'DONE_EVENT', payload:e.id })}>✓ Done</button>
+            <button className="btn btn-g btn-s" onClick={()=>dispatch({ type:'DONE_EVENT', payload:e.id })}>✓ {t('c_done_btn')}</button>
             <button className="icon-btn" onClick={()=>openEdit(e)}>✏️</button>
             <button className="icon-btn" onClick={()=>{ if(window.confirm('Delete?')) dispatch({ type:'DELETE_EVENT', payload:e.id }); }}>🗑️</button>
           </div>
@@ -131,27 +133,27 @@ export default function Calendar() {
       </div>
 
       {modal && (
-        <Modal title={editId?'Edit Event':'Add Event'} onClose={()=>setModal(false)}>
-          <div className="fg"><label>Title *</label><input value={form.title} onChange={e=>setForm({...form,title:e.target.value})} placeholder="Event name" /></div>
+        <Modal title={editId ? t('c_modal_edit') : t('c_modal_add')} onClose={()=>setModal(false)}>
+          <div className="fg"><label>{t('c_lbl_title')} *</label><input value={form.title} onChange={e=>setForm({...form,title:e.target.value})} placeholder={t('c_ph_title')} /></div>
           <div className="frow">
-            <div className="fg"><label>Date *</label><input type="date" value={form.date} onChange={e=>setForm({...form,date:e.target.value})} /></div>
-            <div className="fg"><label>Time</label><input type="time" value={form.time} onChange={e=>setForm({...form,time:e.target.value})} /></div>
+            <div className="fg"><label>{t('c_lbl_date')} *</label><input type="date" value={form.date} onChange={e=>setForm({...form,date:e.target.value})} /></div>
+            <div className="fg"><label>{t('c_lbl_time')}</label><input type="time" value={form.time} onChange={e=>setForm({...form,time:e.target.value})} /></div>
           </div>
           <div className="fg">
-            <label>Category</label>
+            <label>{t('c_lbl_category')}</label>
             <select value={form.cat} onChange={e=>setForm({...form,cat:e.target.value})}>
-              <option value="university">🎓 University</option>
-              <option value="work">💼 Work</option>
-              <option value="personal">✨ Personal</option>
-              <option value="fitness">💪 Fitness</option>
-              <option value="social">🤝 Social</option>
-              <option value="other">📌 Other</option>
+              <option value="university">🎓 {t('c_cat_university')}</option>
+              <option value="work">💼 {t('c_cat_work')}</option>
+              <option value="personal">✨ {t('c_cat_personal')}</option>
+              <option value="fitness">💪 {t('c_cat_fitness')}</option>
+              <option value="social">🤝 {t('c_cat_social')}</option>
+              <option value="other">📌 {t('c_cat_other')}</option>
             </select>
           </div>
-          <div className="fg"><label>Notes</label><input value={form.notes} onChange={e=>setForm({...form,notes:e.target.value})} placeholder="Optional" /></div>
+          <div className="fg"><label>{t('c_lbl_notes')}</label><input value={form.notes} onChange={e=>setForm({...form,notes:e.target.value})} placeholder={t('c_ph_notes')} /></div>
           <div style={{ display:'flex', gap:10, marginTop:6 }}>
-            <button className="btn btn-p" style={{ flex:1 }} onClick={save}>Save Event</button>
-            <button className="btn btn-g" onClick={()=>setModal(false)}>Cancel</button>
+            <button className="btn btn-p" style={{ flex:1 }} onClick={save}>{t('c_save')}</button>
+            <button className="btn btn-g" onClick={()=>setModal(false)}>{t('c_cancel')}</button>
           </div>
         </Modal>
       )}

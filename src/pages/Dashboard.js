@@ -1,5 +1,6 @@
 import React from 'react';
 import { useApp } from '../context/AppContext';
+import { useLang } from '../context/LangContext';
 import { CAT_COLORS, CAT_EMOJI, EVT_COLORS, pct } from '../constants';
 import { AreaChart, Area, XAxis, Tooltip, ResponsiveContainer } from 'recharts';
 
@@ -23,6 +24,7 @@ function StatCard({ color, emoji, value, label, valueColor }) {
 
 export default function Dashboard() {
   const { state, dispatch } = useApp();
+  const { t } = useLang();
   const { tasks, expenses, goals, events } = state;
 
   const totalSpent  = expenses.reduce((s, e) => s + e.amount, 0);
@@ -31,20 +33,18 @@ export default function Dashboard() {
   const totalSaved  = goals.reduce((s, g) => s + g.saved, 0);
   const upcomingEvt = events.filter(e => !e.done).length;
 
-  // spending by category for chart
   const catTotals = {};
   expenses.forEach(e => { catTotals[e.cat] = (catTotals[e.cat] || 0) + e.amount; });
   const barData = Object.entries(catTotals).sort((a,b) => b[1]-a[1]).slice(0,6);
   const maxBar  = Math.max(...barData.map(([,v]) => v), 1);
 
-  // area chart mock data
   const areaData = ['Jan','Feb','Mar','Apr','May','Jun'].map((m, i) => ({
     month: m,
     spent: Math.round(300 + i * 45 + Math.random() * 100),
   }));
 
-  const pendingTasks  = tasks.filter(t => !t.done).slice(0, 5);
-  const upcomingEvts  = events.filter(e => !e.done).sort((a,b) => a.date.localeCompare(b.date)).slice(0, 4);
+  const pendingTasks = tasks.filter(t => !t.done).slice(0, 5);
+  const upcomingEvts = events.filter(e => !e.done).sort((a,b) => a.date.localeCompare(b.date)).slice(0, 4);
   const quote = QUOTES[new Date().getDay() % QUOTES.length];
 
   return (
@@ -57,17 +57,16 @@ export default function Dashboard() {
 
       {/* Stats */}
       <div className="g4" style={{ marginBottom:22 }}>
-        <StatCard color="c" emoji="💰" value={'BHD'+totalSpent.toFixed(0)} label="Total spent"         valueColor="var(--cyan)"   />
-        <StatCard color="g" emoji="✅" value={doneTasks+'/'+tasks.length} label={'Tasks done · '+taskPct+'%'} valueColor="var(--green)"  />
-        <StatCard color="p" emoji="🎯" value={'BHD'+totalSaved.toLocaleString()} label="Total saved"   valueColor="var(--purple)" />
-        <StatCard color="o" emoji="📅" value={upcomingEvt} label="Upcoming events"                   valueColor="var(--orange)" />
+        <StatCard color="c" emoji="💰" value={'BHD'+totalSpent.toFixed(0)} label={t('d_total_spent')}  valueColor="var(--cyan)"   />
+        <StatCard color="g" emoji="✅" value={doneTasks+'/'+tasks.length}  label={t('d_tasks_done')+' · '+taskPct+'%'} valueColor="var(--green)"  />
+        <StatCard color="p" emoji="🎯" value={'BHD'+totalSaved.toLocaleString()} label={t('d_total_saved')} valueColor="var(--purple)" />
+        <StatCard color="o" emoji="📅" value={upcomingEvt} label={t('d_upcoming')} valueColor="var(--orange)" />
       </div>
 
       {/* Charts row */}
       <div className="g2" style={{ marginBottom:22 }}>
-        {/* Area chart */}
         <div className="card">
-          <div className="card-title">📈 Spending trend</div>
+          <div className="card-title">📈 {t('d_trend')}</div>
           <ResponsiveContainer width="100%" height={160}>
             <AreaChart data={areaData}>
               <defs>
@@ -87,9 +86,8 @@ export default function Dashboard() {
           </ResponsiveContainer>
         </div>
 
-        {/* Bar chart */}
         <div className="card">
-          <div className="card-title">📊 Spending by category</div>
+          <div className="card-title">📊 {t('d_by_cat')}</div>
           {barData.length > 0 ? (
             <div className="bars">
               {barData.map(([cat, amt]) => (
@@ -101,35 +99,33 @@ export default function Dashboard() {
               ))}
             </div>
           ) : (
-            <div className="empty"><div className="empty-icon">📊</div><p>No expenses yet</p></div>
+            <div className="empty"><div className="empty-icon">📊</div><p>{t('d_no_expenses')}</p></div>
           )}
         </div>
       </div>
 
       {/* Bottom row */}
       <div className="g3">
-        {/* Tasks */}
         <div className="card">
-          <div className="card-title">⏳ Pending tasks</div>
-          {pendingTasks.length > 0 ? pendingTasks.map(t => (
-            <div key={t.id} className="item">
-              <div className={'cb' + (t.done ? ' on' : '')} onClick={() => dispatch({ type:'TOGGLE_TASK', payload:t.id })} style={{ cursor:'pointer' }}>
-                {t.done ? '✓' : ''}
+          <div className="card-title">⏳ {t('d_pending')}</div>
+          {pendingTasks.length > 0 ? pendingTasks.map(tk => (
+            <div key={tk.id} className="item">
+              <div className={'cb' + (tk.done ? ' on' : '')} onClick={() => dispatch({ type:'TOGGLE_TASK', payload:tk.id })} style={{ cursor:'pointer' }}>
+                {tk.done ? '✓' : ''}
               </div>
               <div className="item-body">
-                <div className="item-title">{t.title}</div>
-                <div className="item-sub" style={{ textTransform:'capitalize' }}>{t.cat}{t.deadline ? ' · ' + t.deadline : ''}</div>
+                <div className="item-title">{tk.title}</div>
+                <div className="item-sub" style={{ textTransform:'capitalize' }}>{tk.cat}{tk.deadline ? ' · ' + tk.deadline : ''}</div>
               </div>
-              <div className={'prio ' + t.priority} />
+              <div className={'prio ' + tk.priority} />
             </div>
           )) : (
-            <div className="empty"><div className="empty-icon">🎉</div><p>All caught up!</p></div>
+            <div className="empty"><div className="empty-icon">🎉</div><p>{t('d_all_caught_up')}</p></div>
           )}
         </div>
 
-        {/* Events */}
         <div className="card">
-          <div className="card-title">📅 Upcoming events</div>
+          <div className="card-title">📅 {t('d_events')}</div>
           {upcomingEvts.length > 0 ? upcomingEvts.map(e => (
             <div key={e.id} className="item" style={{ borderLeft:`3px solid ${EVT_COLORS[e.cat] || 'var(--blue)'}` }}>
               <div className="item-body">
@@ -138,13 +134,12 @@ export default function Dashboard() {
               </div>
             </div>
           )) : (
-            <div className="empty"><div className="empty-icon">📅</div><p>No upcoming events</p></div>
+            <div className="empty"><div className="empty-icon">📅</div><p>{t('d_no_events')}</p></div>
           )}
         </div>
 
-        {/* Goals */}
         <div className="card">
-          <div className="card-title">🎯 Goals overview</div>
+          <div className="card-title">🎯 {t('d_goals')}</div>
           {goals.map(g => {
             const p = pct(g.saved, g.target);
             return (
@@ -157,8 +152,8 @@ export default function Dashboard() {
                   <div className="prog-fill" style={{ width:p+'%', background:g.color }} />
                 </div>
                 <div style={{ display:'flex', justifyContent:'space-between', fontSize:11, color:'var(--muted)', marginTop:3 }}>
-                  <span>${g.saved.toLocaleString()}</span>
-                  <span>${g.target.toLocaleString()}</span>
+                  <span>BHD{g.saved.toLocaleString()}</span>
+                  <span>BHD{g.target.toLocaleString()}</span>
                 </div>
               </div>
             );
