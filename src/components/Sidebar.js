@@ -9,7 +9,7 @@ const NAV = [
   { id:'goals',     label:'Goals',     icon:'🎯' },
 ];
 
-export default function Sidebar() {
+export default function Sidebar({ isOpen, onClose }) {
   const { state, dispatch } = useApp();
   const [clock, setClock] = useState('');
 
@@ -26,8 +26,13 @@ export default function Sidebar() {
     return () => clearInterval(t);
   }, []);
 
+  function navigate(id) {
+    dispatch({ type:'SET_PAGE', payload: id });
+    onClose();
+  }
+
   return (
-    <div className="sidebar">
+    <div className={'sidebar' + (isOpen ? ' open' : '')}>
       <div className="sidebar-logo">
         <div className="logo-icon">⚡</div>
         <div>
@@ -41,7 +46,7 @@ export default function Sidebar() {
           <button
             key={n.id}
             className={'nav-btn' + (state.page === n.id ? ' active' : '')}
-            onClick={() => dispatch({ type:'SET_PAGE', payload: n.id })}
+            onClick={() => navigate(n.id)}
           >
             <span className="nav-icon">{n.icon}</span>
             <span>{n.label}</span>
